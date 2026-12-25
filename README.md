@@ -19,3 +19,9 @@ A calls-only SIP client for Android keypad phones (240×320, no touch needed), f
 | Back / Clear | Delete a digit (hold: all); leave when empty |
 | Hold 0 (dialer) | + |
 | End (call screen) | End or reject the call |
+
+There is no notification outside calls once the app is exempt from battery optimization
+(Settings tab). Without the exemption a status notification is needed to keep running.
+
+With "Run in background" off, the app still registers briefly about every 15 minutes to check
+for new voicemail (Settings: "Check voicemail when off").

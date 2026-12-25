@@ -3,6 +3,7 @@ package org.benwiley.baresip4flip
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
@@ -11,12 +12,15 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,14 +33,15 @@ class MainActivity : Activity() {
 
     private lateinit var store: Store
     private lateinit var header: TextView
+    private lateinit var search: EditText
     private lateinit var list: RowList
     private lateinit var tabViews: List<TextView>
     private lateinit var status: TextView
 
     private var tab = Tab.DIALER
     private var number = ""
-    private var query = ""
     private var accountChanged = false
+    private var resumed = false
     private val serviceListener: () -> Unit = { refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +52,17 @@ class MainActivity : Activity() {
         requestNeededPermissions()
         if (!store.hasAccount()) tab = Tab.ACCOUNT
         BaresipService.start(this)
+        if (store.hasAccount() && store.flag("background") && !store.flag("asked_battery") &&
+            BaresipService.needsStatusNotification(this)
+        ) {
+            store.set("asked_battery", "yes")
+            open(
+                Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:$packageName")
+                )
+            )
+        }
     }
 
     override fun onResume() {
@@ -54,16 +70,22 @@ class MainActivity : Activity() {
         BaresipService.listeners.add(serviceListener)
         if (BaresipService.instance == null) BaresipService.start(this)
         loadContacts()
+        resumed = true
+        // Battery optimization may have changed in Settings
+        if (BaresipService.call == null) BaresipService.instance?.updateForeground()
+        openRequestedTab(intent)
         refresh()
     }
 
     override fun onPause() {
+        resumed = false
         BaresipService.listeners.remove(serviceListener)
         super.onPause()
     }
 
     override fun onStop() {
         applyAccount()
+        VoicemailJob.schedule(this)
         super.onStop()
     }
 
@@ -80,6 +102,28 @@ class MainActivity : Activity() {
         root.orientation = LinearLayout.VERTICAL
         header = RowList.header(this, 24f)
         root.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
+        search = EditText(this)
+        search.setSingleLine()
+        search.visibility = View.GONE
+        search.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        search.hint = "Search name"
+        search.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER
+        search.imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        search.setCompoundDrawablesRelativeWithIntrinsicBounds(
+            android.R.drawable.ic_menu_search, 0, 0, 0
+        )
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable) {
+                if (tab == Tab.CONTACTS) refresh(resetSelection = true)
+            }
+        })
+        search.setOnEditorActionListener { _, _, _ ->
+            list.activate()
+            true
+        }
+        root.addView(search, LinearLayout.LayoutParams(MATCH, WRAP))
         list = RowList(this)
         root.addView(list.view, LinearLayout.LayoutParams(MATCH, 0, 1f))
         val bar = LinearLayout(this)
@@ -100,7 +144,7 @@ class MainActivity : Activity() {
     private fun showTab(next: Tab) {
         if (tab == Tab.ACCOUNT && next != Tab.ACCOUNT) applyAccount()
         tab = next
-        query = ""
+        search.text.clear()
         refresh(resetSelection = true)
     }
 
@@ -109,10 +153,10 @@ class MainActivity : Activity() {
             view.setBackgroundColor(if (index == tab.ordinal) RowList.ACCENT else 0)
         }
         status.text = if (BaresipService.registration == BaresipService.REGISTERED) "🟢" else "🔴"
-        header.visibility = if (tab == Tab.DIALER || tab == Tab.CONTACTS) View.VISIBLE else View.GONE
+        header.visibility = if (tab == Tab.DIALER) View.VISIBLE else View.GONE
+        showSearch(tab == Tab.CONTACTS)
         header.text = when (tab) {
             Tab.DIALER -> number.ifEmpty { "Enter number" }
-            Tab.CONTACTS -> "🔍 $query"
             else -> ""
         }
         val rows = when (tab) {
@@ -132,6 +176,39 @@ class MainActivity : Activity() {
         // Only the dialer can have nothing highlighted
         if (tab != Tab.DIALER && selection < 0) selection = 0
         list.show(rows, selection)
+        // Looking at a list counts as having seen its notification
+        if (resumed) {
+            val nm = getSystemService(NotificationManager::class.java)
+            if (tab == Tab.HISTORY) nm.cancel(BaresipService.MISSED_ID)
+            if (tab == Tab.VOICEMAIL) nm.cancel(BaresipService.VOICEMAIL_ID)
+        }
+    }
+
+    /** The search field keeps the focus while shown; up and down only move the highlight. */
+    private fun showSearch(show: Boolean) {
+        val wasShown = search.visibility == View.VISIBLE
+        search.visibility = if (show) View.VISIBLE else View.GONE
+        val input = getSystemService(InputMethodManager::class.java)
+        if (show) {
+            if (!search.hasFocus() || !wasShown) {
+                search.requestFocus()
+                search.post { input.showSoftInput(search, InputMethodManager.SHOW_IMPLICIT) }
+            }
+        } else if (wasShown) {
+            search.clearFocus()
+            input.hideSoftInputFromWindow(search.windowToken, 0)
+        }
+    }
+
+    private fun openRequestedTab(intent: Intent) {
+        val name = intent.getStringExtra(EXTRA_TAB) ?: return
+        intent.removeExtra(EXTRA_TAB)
+        Tab.entries.firstOrNull { it.name == name }?.let { showTab(it) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRequestedTab(intent)
     }
 
     // Keys
@@ -140,7 +217,7 @@ class MainActivity : Activity() {
         val code = event.keyCode
         val down = event.action == KeyEvent.ACTION_DOWN
         val char = keypadChar(code)
-        val typing = tab == Tab.DIALER || tab == Tab.CONTACTS
+        val typing = tab == Tab.DIALER
         val erase = code == KeyEvent.KEYCODE_DEL || code == KeyEvent.KEYCODE_CLEAR ||
                 code == KeyEvent.KEYCODE_BACK
         when {
@@ -162,16 +239,24 @@ class MainActivity : Activity() {
                 if (tab != Tab.SETTINGS && tab != Tab.ACCOUNT) select()
             }
             char != null && typing -> if (down) type(char, event)
-            erase && typing && (if (tab == Tab.DIALER) number else query).isNotEmpty() -> {
+            erase && typing && number.isNotEmpty() -> {
                 if (down) erase(event.repeatCount > 0)
                 // Swallow the release too, so that Back does not also leave the screen
-                backUsed = true
+                if (code == KeyEvent.KEYCODE_BACK) backUsed = down
+            }
+            // Phones whose Clear key is Back: delete from the search field while it has text
+            code == KeyEvent.KEYCODE_BACK && tab == Tab.CONTACTS && search.text.isNotEmpty() -> {
+                if (down) eraseSearch(event.repeatCount > 0)
+                backUsed = down
             }
             code == KeyEvent.KEYCODE_BACK -> {
-                if (released(event)) {
+                val pressedHere = released(event)
+                if (!down) {
+                    // The release of a press that deleted the last character
                     if (backUsed) backUsed = false
-                    else if (tab != Tab.DIALER) showTab(Tab.DIALER)
-                    else finish()
+                    else if (pressedHere) {
+                        if (tab != Tab.DIALER) showTab(Tab.DIALER) else finish()
+                    }
                 }
             }
             else -> return super.dispatchKeyEvent(event)
@@ -194,20 +279,21 @@ class MainActivity : Activity() {
     }
 
     private fun type(char: Char, event: KeyEvent) {
-        if (tab == Tab.CONTACTS) {
-            if (event.repeatCount == 0) query += char
-        } else {
-            if (event.repeatCount == 0) number += char
-            // Holding 0 types "+"
-            else if (event.repeatCount == 1 && char == '0') number = number.dropLast(1) + "+"
-        }
+        if (event.repeatCount == 0) number += char
+        // Holding 0 types "+"
+        else if (event.repeatCount == 1 && char == '0') number = number.dropLast(1) + "+"
         refresh(resetSelection = true)
     }
 
     private fun erase(all: Boolean) {
-        if (tab == Tab.DIALER) number = if (all) "" else number.dropLast(1)
-        else query = if (all) "" else query.dropLast(1)
+        number = if (all) "" else number.dropLast(1)
         refresh(resetSelection = true)
+    }
+
+    private fun eraseSearch(all: Boolean) {
+        val text = search.text
+        val cursor = search.selectionEnd
+        if (all) text.clear() else if (cursor > 0) text.delete(cursor - 1, cursor)
     }
 
     private fun select() {
@@ -221,7 +307,7 @@ class MainActivity : Activity() {
         applyAccount()
         BaresipService.dial(this, target)
         number = ""
-        query = ""
+        search.text.clear()
         refresh(resetSelection = true)
         if (BaresipService.call != null) openCall()
     }
@@ -244,7 +330,9 @@ class MainActivity : Activity() {
     }
 
     private fun contactRows(): List<Row> =
-        Contacts.all.filter { query.isEmpty() || it.matches(query) }.map { contactRow(it) }
+        Contacts.matchingName(search.text.toString())
+            .map(::contactRow)
+            .toList()
 
     private fun historyRows(): List<Row> {
         // Consecutive calls with the same number and direction share a row
@@ -289,6 +377,7 @@ class MainActivity : Activity() {
         val volume = store.get("call_volume")
         return listOf(
             toggleRow("Run in background", "background"),
+            toggleRow("Check voicemail when off", "vm_check"),
             Row("Ringtone", ringtoneName()) { pickRingtone() },
             Row("Call volume", if (volume == "0") "System" else "$volume %") {
                 choose(
@@ -304,7 +393,7 @@ class MainActivity : Activity() {
             toggleRow("Verify TLS cert (after restart)", "verify_server"),
             Row(
                 "Battery optimization",
-                if (power.isIgnoringBatteryOptimizations(packageName)) "Exempt" else "Tap to exempt"
+                if (power.isIgnoringBatteryOptimizations(packageName)) "Exempt" else "Exempt to hide notification"
             ) {
                 open(
                     Intent(
@@ -326,6 +415,7 @@ class MainActivity : Activity() {
             },
             Row("Permissions", "Microphone and contacts") { requestNeededPermissions() },
             Row("Quit", "Stop listening for calls") {
+                VoicemailJob.schedule(this)
                 BaresipService.quit(this)
                 finishAndRemoveTask()
             }
@@ -506,9 +596,10 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private companion object {
-        const val RINGTONE = 2
-        const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
-        const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
+    companion object {
+        const val EXTRA_TAB = "tab"
+        private const val RINGTONE = 2
+        private const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
+        private const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
     }
 }

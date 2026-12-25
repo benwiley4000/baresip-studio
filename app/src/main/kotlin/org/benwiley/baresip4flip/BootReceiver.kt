@@ -10,5 +10,6 @@ class BootReceiver : BroadcastReceiver() {
         if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED)
             return
         if (Store(context).flag("background")) BaresipService.start(context)
+        else VoicemailJob.schedule(context)
     }
 }

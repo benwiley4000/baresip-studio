@@ -78,6 +78,7 @@ class BaresipService : Service() {
     private var restartPending = false
     private var stopPending = false
     private var quitting = false
+    private var checking = false
     private var uap = 0L
     @Volatile
     private var acceptingSince = 0L
@@ -127,19 +128,54 @@ class BaresipService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // A foreground service must post its notification right away
-        goForeground()
+        // After startForegroundService() a notification must be posted, even if only briefly
+        if (intent?.getBooleanExtra(EXTRA_FOREGROUND, false) == true && call == null)
+            startForegroundAs(STATUS_ID, statusNotification(), false)
+        updateForeground()
         if (intent?.action == ACTION_QUIT) {
             quitting = true
             hangup()
             stopEngine()
             return START_NOT_STICKY
+        } else if (intent?.action == ACTION_CHECK) {
+            if (engine == Engine.STOPPED) {
+                checking = true
+                wakeLock.acquire()
+                wifiLock.acquire()
+                startEngine()
+                main.postDelayed(checkTimeout, 45000)
+            }
+            return START_NOT_STICKY
         } else {
+            // Opened normally while checking: keep running
+            endCheck()
             wakeLock.acquire()
             wifiLock.acquire()
             startEngine()
         }
         return if (store.flag("background")) START_STICKY else START_NOT_STICKY
+    }
+
+    // Voicemail check
+
+    private val checkTimeout = Runnable { finishCheck() }
+
+    private fun endCheck() {
+        checking = false
+        main.removeCallbacks(checkTimeout)
+    }
+
+    /** Stops again after a voicemail check, unless a call or the app is now using the service. */
+    fun finishCheck() {
+        if (!checking) return
+        endCheck()
+        if (call == null && !uiOpen) {
+            quitting = true
+            stopEngine()
+        } else {
+            checkDone?.invoke()
+            checkDone = null
+        }
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -157,6 +193,8 @@ class BaresipService : Service() {
         if (wakeLock.isHeld) wakeLock.release()
         if (wifiLock.isHeld) wifiLock.release()
         instance = null
+        checkDone?.invoke()
+        checkDone = null
         super.onDestroy()
     }
 
@@ -299,7 +337,11 @@ class BaresipService : Service() {
                 Api.sip_treply(callp, 486, "Busy Here")
                 Api.bevent_stop(parts.last().toLong())
                 val peer = userPart(parts.drop(1).dropLast(1).joinToString(","))
-                main.post { store.addHistory(peer, Store.MISSED); notifyListeners() }
+                main.post {
+                    store.addHistory(peer, Store.MISSED)
+                    notifyMissed(peer)
+                    notifyListeners()
+                }
             } else {
                 acceptingSince = SystemClock.elapsedRealtime()
                 Api.ua_accept(ua, callp)
@@ -347,9 +389,18 @@ class BaresipService : Service() {
             }
             "mwi notify" ->
                 Regex("Voice-Message:\\s*(\\d+)/(\\d+)").find(event)?.let {
+                    val before = store.get("vm_new").toIntOrNull() ?: 0
+                    val new = it.groupValues[1].toInt()
+                    if (new > before) alert(
+                        VOICEMAIL_ID, "VOICEMAIL",
+                        if (new == 1) "1 new voicemail" else "$new new voicemails"
+                    )
+                    else if (new == 0) nm.cancel(VOICEMAIL_ID)
                     store.set("vm_new", it.groupValues[1])
                     store.set("vm_old", it.groupValues[2])
                     refreshStatus()
+                    // The answer a check was waiting for
+                    finishCheck()
                 }
             "recorder sessionid" -> parts[1].toIntOrNull()?.let { startEffects(it) }
         }
@@ -400,6 +451,9 @@ class BaresipService : Service() {
         acceptingSince = 0L
         if (call != null) {
             Api.ua_hangup(ua, callp, 486, "Busy Here")
+            store.addHistory(number, Store.MISSED)
+            notifyMissed(number)
+            notifyListeners()
             return
         }
         val newCall = ActiveCall(callp, number, true)
@@ -464,8 +518,9 @@ class BaresipService : Service() {
         if (!keepTone) stopTone()
         stopCallAudio()
         callShownInForeground = false
-        goForeground()
+        updateForeground()
         nm.cancel(CALL_ID)
+        if (type == Store.MISSED) notifyMissed(ended.number)
         if (message.isNotEmpty()) toast(message)
         notifyListeners()
         if (!store.flag("background") && !uiOpen) {
@@ -706,6 +761,12 @@ class BaresipService : Service() {
         incoming.setSound(null, null)
         incoming.enableVibration(false)
         nm.createNotificationChannel(incoming)
+        nm.createNotificationChannel(
+            NotificationChannel(
+                ALERT_CHANNEL, "Missed calls and voicemail",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+        )
     }
 
     private fun pending(intent: Intent): PendingIntent = PendingIntent.getActivity(
@@ -715,15 +776,46 @@ class BaresipService : Service() {
     private fun callIntent() = Intent(this, CallActivity::class.java)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private fun statusNotification(): Notification {
-        val new = store.get("vm_new").toIntOrNull() ?: 0
-        return Notification.Builder(this, STATUS_CHANNEL)
+    private fun statusNotification(): Notification =
+        Notification.Builder(this, STATUS_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_call)
             .setContentTitle(registration)
-            .setContentText(if (new > 0) "$new new voicemail" else "Baresip 4 Flip")
+            .setContentText("Exempt from battery optimization to hide this")
             .setContentIntent(pending(Intent(this, MainActivity::class.java)))
             .setOngoing(true)
             .build()
+
+    // Missed calls and voicemail
+
+    private fun alert(id: Int, tab: String, title: String) {
+        val intent = Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_TAB, tab)
+        nm.notify(
+            id, Notification.Builder(this, ALERT_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_call)
+                .setContentTitle(title)
+                // A separate request code per tab keeps the extras apart
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        this, id, intent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
+                )
+                .setAutoCancel(true)
+                .build()
+        )
+    }
+
+    private fun notifyMissed(number: String) {
+        // Start counting again once the last notification has been seen or dismissed
+        val showing = nm.activeNotifications.any { it.id == MISSED_ID }
+        val count = if (showing) (store.get("missed").toIntOrNull() ?: 0) + 1 else 1
+        store.set("missed", "$count")
+        alert(
+            MISSED_ID, "HISTORY",
+            if (count == 1) "Missed call: ${Contacts.nameOf(this, number)}"
+            else "$count missed calls"
+        )
     }
 
     private fun showCall(current: ActiveCall, incoming: Boolean) {
@@ -737,17 +829,28 @@ class BaresipService : Service() {
         if (incoming) builder.setFullScreenIntent(pending(callIntent()), true)
         // Remove the incoming heads-up before posting the ongoing call on its own channel
         if (!incoming && callShownInForeground) {
-            startForegroundAs(STATUS_ID, statusNotification(), false)
+            @Suppress("DEPRECATION")
+            stopForeground(true)
             nm.cancel(CALL_ID)
         }
         callShownInForeground = true
         startForegroundAs(CALL_ID, builder.build(), !incoming)
     }
 
-    private fun goForeground() {
+    /**
+     * Without a call there is no notification. That needs the battery optimization exemption:
+     * without it Android would soon stop the service, so the status notification stays.
+     */
+    fun updateForeground() {
         val current = call
-        if (current == null) startForegroundAs(STATUS_ID, statusNotification(), false)
-        else showCall(current, current.state == CallState.RINGING)
+        if (current != null) showCall(current, current.state == CallState.RINGING)
+        else if (needsStatusNotification(this))
+            startForegroundAs(STATUS_ID, statusNotification(), false)
+        else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+            nm.cancel(STATUS_ID)
+        }
     }
 
     private fun startForegroundAs(id: Int, notification: Notification, microphone: Boolean) {
@@ -764,7 +867,8 @@ class BaresipService : Service() {
     }
 
     private fun refreshStatus() {
-        if (call == null && engine != Engine.STOPPED) nm.notify(STATUS_ID, statusNotification())
+        if (call == null && engine != Engine.STOPPED && needsStatusNotification(this))
+            nm.notify(STATUS_ID, statusNotification())
         notifyListeners()
     }
 
@@ -785,11 +889,19 @@ class BaresipService : Service() {
     companion object {
         const val REGISTERED = "Registered"
         private const val ACTION_QUIT = "quit"
+        private const val ACTION_CHECK = "check"
+
+        /** Tells the voicemail job that its check is over. */
+        var checkDone: (() -> Unit)? = null
         private const val STATUS_CHANNEL = "status"
         private const val CALL_CHANNEL = "call"
         private const val INCOMING_CHANNEL = "incoming"
         private const val STATUS_ID = 1
         private const val CALL_ID = 2
+        const val MISSED_ID = 3
+        const val VOICEMAIL_ID = 4
+        private const val ALERT_CHANNEL = "alerts"
+        private const val EXTRA_FOREGROUND = "foreground"
 
         var instance: BaresipService? = null
             private set
@@ -813,15 +925,28 @@ class BaresipService : Service() {
             System.loadLibrary("baresip")
         }
 
-        fun start(context: Context) {
-            context.startForegroundService(Intent(context, BaresipService::class.java))
-        }
+        fun needsStatusNotification(context: Context) =
+            !context.getSystemService(PowerManager::class.java)
+                .isIgnoringBatteryOptimizations(context.packageName)
+
+        fun start(context: Context) = command(context, null)
+
+        fun checkVoicemail(context: Context) = command(context, ACTION_CHECK)
 
         fun quit(context: Context) {
-            if (instance != null)
-                context.startForegroundService(
-                    Intent(context, BaresipService::class.java).setAction(ACTION_QUIT)
-                )
+            if (instance != null) command(context, ACTION_QUIT)
+        }
+
+        private fun command(context: Context, action: String?) {
+            val intent = Intent(context, BaresipService::class.java).setAction(action)
+            if (!needsStatusNotification(context))
+                try {
+                    context.startService(intent)
+                    return
+                } catch (e: IllegalStateException) {
+                    Log.w(TAG, "Background start refused: $e")
+                }
+            context.startForegroundService(intent.putExtra(EXTRA_FOREGROUND, true))
         }
 
         /** Places a call, starting the service first if needed. */

@@ -69,6 +69,11 @@
                 android:value="Maintaining SIP registration for incoming VoIP calls" />
         </service>
 
+        <service
+            android:name=".VoicemailJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
         <receiver
             android:name=".BootReceiver"
             android:exported="false">

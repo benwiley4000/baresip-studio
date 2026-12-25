@@ -8,25 +8,66 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import java.text.Normalizer
 
-/** Read-only view of the Android contacts, with T9 matching. */
+/**
+ * Read-only view of the Android contacts, with T9 matching.
+ */
 object Contacts {
 
-    class Entry(val name: String, val number: String, val label: String) {
-        private val digits = number.filter { it.isDigit() || it == '*' || it == '#' }
-        private val keys: List<String>
+    // Compile regexes once instead of recreating them for every contact.
+    private val marksRegex = Regex("\\p{M}+")
+    private val separatorsRegex = Regex("[^\\p{L}\\p{N}]+")
 
-        init {
-            val words = Normalizer.normalize(name, Normalizer.Form.NFD)
-                .replace(Regex("\\p{M}+"), "")
-                .lowercase()
-                .split(Regex("[^a-z0-9]+"))
-                .filter { it.isNotEmpty() }
-                .map { word -> word.map { t9(it) }.joinToString("") }
-            // "John Smith" matches both from "John" and from "Smith"
-            keys = words.indices.map { words.drop(it).joinToString("") }
+    /**
+     * Lowercase words without accents.
+     */
+    private fun wordsOf(text: String): List<String> =
+        separatorsRegex.split(
+            marksRegex.replace(
+                Normalizer.normalize(text, Normalizer.Form.NFD), ""
+            ).lowercase()
+        ).filter { it.isNotEmpty() }
+
+    class Entry(val name: String, val number: String, val label: String) {
+
+        private val digits = number.filter {
+            it.isDigit() || it == '*' || it == '#'
         }
 
-        fun matches(query: String) =
+        private val keys: List<String>
+        private val words: List<String>
+
+        init {
+            words = wordsOf(name)
+
+            val coded = words.map { word ->
+                word.map { t9(it) }.joinToString("")
+            }
+
+            // "John Smith" matches both from "John" and from "Smith"
+            keys = coded.indices.map {
+                coded.drop(it).joinToString("")
+            }
+        }
+
+        /**
+         * Every word typed must start some word of the name.
+         * Accepts preprocessed query words to avoid repeating normalization.
+         */
+        fun matchesName(queryWords: List<String>): Boolean =
+            queryWords.all { typed ->
+                words.any { it.startsWith(typed) }
+            }
+
+        /**
+         * Convenience version for individual queries.
+         */
+        fun matchesName(query: String): Boolean =
+            matchesName(wordsOf(query))
+
+        /**
+         * Keypad (T9) match, used by the dialer.
+         */
+        fun matches(query: String): Boolean =
             keys.any { it.startsWith(query) } || digits.contains(query)
     }
 
@@ -52,34 +93,83 @@ object Contacts {
 
     fun load(context: Context) {
         if (!allowed(context)) return
+
         val result = ArrayList<Entry>()
         val seen = HashSet<String>()
+
         context.contentResolver.query(
             Phone.CONTENT_URI,
-            arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER, Phone.TYPE, Phone.LABEL),
-            null, null, "${Phone.DISPLAY_NAME} COLLATE LOCALIZED ASC"
+            arrayOf(
+                Phone.DISPLAY_NAME,
+                Phone.NUMBER,
+                Phone.TYPE,
+                Phone.LABEL
+            ),
+            null,
+            null,
+            "${Phone.DISPLAY_NAME} COLLATE LOCALIZED ASC"
         )?.use {
+
             while (it.moveToNext()) {
                 val number = it.getString(1) ?: continue
                 val name = it.getString(0) ?: number
-                if (!seen.add(name + "|" + number.filter { c -> c.isDigit() })) continue
-                val label = Phone.getTypeLabel(context.resources, it.getInt(2), it.getString(3))
+
+                if (!seen.add(
+                        name + "|" + number.filter { c -> c.isDigit() }
+                    )
+                ) continue
+
+                val label = Phone.getTypeLabel(
+                    context.resources,
+                    it.getInt(2),
+                    it.getString(3)
+                )
+
                 result.add(Entry(name, number, label.toString()))
             }
         }
+
         all = result
     }
 
-    /** Contact name for a number, or the number itself. */
+    /**
+     * Returns contacts matching a name query.
+     * The query is normalized only once, not once per contact.
+     */
+    fun matchingName(query: String): Sequence<Entry> {
+        val queryWords = wordsOf(query)
+        val entries = all
+
+        // Empty search: return everything without testing each contact.
+        if (queryWords.isEmpty()) return entries.asSequence()
+
+        return entries.asSequence().filter {
+            it.matchesName(queryWords)
+        }
+    }
+
+    /**
+     * Contact name for a number, or the number itself.
+     */
     fun nameOf(context: Context, number: String): String {
-        if (!allowed(context) || number.isEmpty()) return number.ifEmpty { "Unknown" }
+        if (!allowed(context) || number.isEmpty())
+            return number.ifEmpty { "Unknown" }
+
         val uri = Uri.withAppendedPath(
-            ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode(number)
         )
+
         return try {
             context.contentResolver.query(
-                uri, arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null
-            )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: number
+                uri,
+                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            } ?: number
         } catch (_: Exception) {
             number
         }

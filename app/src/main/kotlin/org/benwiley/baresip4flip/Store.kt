@@ -89,6 +89,7 @@ class Store(context: Context) {
             "regint" to "300",
             "voicemail" to "*97",
             "background" to "yes",
+            "vm_check" to "yes",
             "verify_server" to "yes",
             "wake_answers" to "no",
             "call_volume" to "0",
