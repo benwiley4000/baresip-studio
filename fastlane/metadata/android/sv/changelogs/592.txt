@@ -1,3 +1,0 @@
-- Kopiera samtal från systemets samtalslogg till baresips samtalshistorik när inställningen Standardtelefonapp är aktiverad
-- Lade till en indikator som visar när ett utgående SMS har skickats
-- Lade till säkerhetskontroller för att säkerställa att användaragenten fortfarande är aktiv och förebygga potentiella krascher

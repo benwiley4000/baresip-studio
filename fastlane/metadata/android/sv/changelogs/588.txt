@@ -1,2 +1,0 @@
-- Undvik en möjlig krasch genom att anropa ua_hangup från CoroutineScope
-- Undvik en möjlig krasch genom att ta bort anropen till bitmap.recycle()

@@ -1,1 +1,0 @@
-- Fixed several issues related to mobile calls made from external dialer

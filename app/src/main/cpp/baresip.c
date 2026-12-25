@@ -576,7 +576,7 @@ static int net_use_nameserver_str(const char *native_servers)
     return net_use_nameserver(baresip_network(), nsv, count);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStart(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_BaresipService_baresipStart(
         JNIEnv *env, jobject instance, jstring jPath, jstring jAddrs, jstring jDnsServers,
         jint jLogLevel, jstring jSoftware)
 {
@@ -775,7 +775,7 @@ out:
     set_engine_state(ENGINE_STOPPED);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStop(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_BaresipService_baresipStop(
         JNIEnv *env, jobject obj, jboolean force)
 {
     (void)env;
@@ -784,7 +784,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStop(
     mqueue_push(mq, ID_UA_STOP_ALL, (void *)((long)force));
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1display_1name(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1display_1name(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -798,7 +798,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1display_1name(
         return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1display_1name(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1display_1name(
         JNIEnv *env, jobject obj, jlong acc, jstring jDn)
 {
     (void)obj;
@@ -812,7 +812,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1display_1name(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1aor(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1aor(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -822,7 +822,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1aor(
         return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1luri(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1luri(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -837,7 +837,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1luri(
     return (*env)->NewStringUTF(env, uri_buf);
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1auth_1user(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1auth_1user(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -851,7 +851,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1auth_1user(
         return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1auth_1user(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1auth_1user(
         JNIEnv *env, jobject obj, jlong acc, jstring jUser)
 {
     (void)obj;
@@ -865,7 +865,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1auth_1user(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1auth_1pass(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1auth_1pass(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -879,7 +879,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1auth_1pass(
         return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1auth_1pass(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1auth_1pass(
         JNIEnv *env, jobject obj, jlong acc, jstring jPass)
 {
     (void)obj;
@@ -893,7 +893,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1auth_1pass(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1outbound(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1outbound(
         JNIEnv *env, jobject obj, jlong acc, jint jIx)
 {
     (void)obj;
@@ -910,7 +910,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1outbound(
     }
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1outbound(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1outbound(
         JNIEnv *env, jobject obj, jlong acc, jstring jOb, jint jIx)
 {
     (void)obj;
@@ -925,7 +925,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1outbound(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1audio_1codec(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1audio_1codec(
         JNIEnv *env, jobject obj, jlong acc, jint ix)
 {
     (void)obj;
@@ -956,7 +956,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1audio_1codec(
     return (*env)->NewStringUTF(env, codec_buf);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1audio_1codecs(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1audio_1codecs(
         JNIEnv *env, jobject obj, jlong acc, jstring jCodecs)
 {
     (void)obj;
@@ -967,7 +967,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1audio_1codecs(
 }
 
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1regint(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1regint(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -978,7 +978,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1regint(
         return 0;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1regint(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1regint(
         JNIEnv *env, jobject obj, jlong acc, jint jRegint)
 {
     (void)env;
@@ -987,7 +987,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1regint(
     return account_set_regint((struct account *)acc, regint);
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1check_1origin(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_account_1check_1origin(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -995,7 +995,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1check_1origin(
     return account_check_origin((struct account *)acc);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1set_1check_1origin(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1check_1origin(
         JNIEnv *env, jobject obj, jlong acc, jboolean value)
 {
     (void)env;
@@ -1003,7 +1003,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1set_1check_1origin(
     account_set_check_origin((struct account *)acc, value);
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1mediaenc(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1mediaenc(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1015,7 +1015,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1mediaenc(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1mediaenc(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1mediaenc(
         JNIEnv *env, jobject obj, jlong acc, jstring jMencid)
 {
     (void)obj;
@@ -1029,7 +1029,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1mediaenc(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1medianat(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1medianat(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1041,7 +1041,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1medianat(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1medianat(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1medianat(
         JNIEnv *env, jobject obj, jlong acc, jstring jMedNat)
 {
     (void)obj;
@@ -1055,7 +1055,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1medianat(
     return res;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1sipnat(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1sipnat(
         JNIEnv *env, jobject obj, jlong acc, jstring jSipNat)
 {
     (void)obj;
@@ -1069,7 +1069,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1sipnat(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1uri(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1stun_1uri(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1101,7 +1101,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1uri(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1uri(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1stun_1uri(
         JNIEnv *env, jobject obj, jlong acc, jstring jUri)
 {
     (void)obj;
@@ -1115,7 +1115,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1uri(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1user(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1stun_1user(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1127,7 +1127,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1user(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1user(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1stun_1user(
         JNIEnv *env, jobject obj, jlong acc, jstring jUser)
 {
     (void)obj;
@@ -1141,7 +1141,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1user(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1pass(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1stun_1pass(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1153,7 +1153,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1stun_1pass(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1pass(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1stun_1pass(
         JNIEnv *env, jobject obj, jlong acc, jstring jPass)
 {
     (void)obj;
@@ -1167,7 +1167,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1stun_1pass(
     return res;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1mwi(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1mwi(
         JNIEnv *env, jobject obj, jlong acc, jboolean value)
 {
     (void)env;
@@ -1175,7 +1175,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1mwi(
     return account_set_mwi((struct account *)acc, value);
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1vm_1uri(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1vm_1uri(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1194,7 +1194,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1vm_1uri(
         return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1answermode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1answermode(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1202,7 +1202,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1answermode(
     return account_answermode((struct account *)acc);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1answermode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1answermode(
         JNIEnv *env, jobject obj, jlong acc, jint jMode)
 {
     (void)env;
@@ -1211,7 +1211,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1answermode(
     return account_set_answermode((struct account *)acc, mode);
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1sip_1autoredirect(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_account_1sip_1autoredirect(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1219,7 +1219,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1sip_1autoredirec
     return account_sip_autoredirect((struct account *)acc);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1set_1sip_1autoredirect(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1sip_1autoredirect(
         JNIEnv *env, jobject obj, jlong acc, jboolean allow)
 {
     (void)env;
@@ -1227,7 +1227,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1set_1sip_1autoredire
     return account_set_sip_autoredirect((struct account *)acc, allow);
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1rtcp_1mux(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_account_1rtcp_1mux(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1235,7 +1235,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_account_1rtcp_1mux(
     return account_rtcp_mux((struct account *)acc);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1rtcp_1mux(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1rtcp_1mux(
         JNIEnv *env, jobject obj, jlong acc, jboolean value)
 {
     (void)env;
@@ -1243,7 +1243,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1rtcp_1mux(
     return account_set_rtcp_mux((struct account *)acc, value);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1rel100_1mode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1rel100_1mode(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1251,7 +1251,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1rel100_1mode(
     return account_rel100_mode((struct account *)acc);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1rel100_1mode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1rel100_1mode(
         JNIEnv *env, jobject obj, jlong acc, jint jMode)
 {
     (void)env;
@@ -1260,7 +1260,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1rel100_1mode(
     return account_set_rel100_mode((struct account *)acc, mode);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1dtmfmode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1dtmfmode(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1268,7 +1268,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1dtmfmode(
     return account_dtmfmode((struct account *)acc);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1dtmfmode(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_account_1set_1dtmfmode(
         JNIEnv *env, jobject obj, jlong acc, jint jMode)
 {
     (void)env;
@@ -1277,7 +1277,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_account_1set_1dtmfmode(
     return account_set_dtmfmode((struct account *)acc, mode);
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1extra(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_account_1extra(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)obj;
@@ -1289,7 +1289,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_account_1extra(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1debug(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_account_1debug(
         JNIEnv *env, jobject obj, jlong acc)
 {
     (void)env;
@@ -1297,7 +1297,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_account_1debug(
     account_debug_log((struct account *)acc);
 }
 
-JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1alloc(
+JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1alloc(
         JNIEnv *env, jobject obj, jstring jUri)
 {
     (void)obj;
@@ -1331,7 +1331,7 @@ static bool ua_is_active(const struct ua *u)
     return false;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_ua_1register(JNIEnv *env, jobject obj, jlong ua)
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_ua_1register(JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
     (void)obj;
@@ -1351,7 +1351,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_ua_1register(JNIEnv *env, job
     return res;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1unregister(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1unregister(
         JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
@@ -1370,7 +1370,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1unregister(
     re_thread_leave();
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_ua_1isregistered(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_ua_1isregistered(
         JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
@@ -1382,7 +1382,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_ua_1isregistered(
     return res ? true : false;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1destroy(JNIEnv *env, jobject obj, jlong ua)
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1destroy(JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
     (void)obj;
@@ -1401,7 +1401,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1destroy(JNIEnv *env, jobj
     re_thread_leave();
 }
 
-JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1account(JNIEnv *env, jobject obj, jlong ua)
+JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1account(JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
     (void)obj;
@@ -1413,7 +1413,7 @@ JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1account(JNIEnv *env, job
     return (jlong)acc;
 }
 
-JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1update_1account(
+JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1update_1account(
         JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
@@ -1430,7 +1430,7 @@ JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1update_1account(
     return res;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1hangup(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1hangup(
         JNIEnv *env, jobject obj, jlong ua, jlong call, jint code, jstring reason)
 {
     (void)obj;
@@ -1452,7 +1452,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1hangup(
     (*env)->ReleaseStringUTFChars(env, reason, native_reason);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1accept(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1accept(
         JNIEnv *env, jobject obj, jlong ua, jlong msg)
 {
     (void)env;
@@ -1469,7 +1469,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1accept(
         LOGW("accepting incoming call for ua %ld failed with error %d\n", (long)ua, err);
 }
 
-JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1call_1alloc(
+JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1call_1alloc(
         JNIEnv *env, jobject obj, jlong ua, jlong xCall, jint vidMode)
 {
     (void)env;
@@ -1486,7 +1486,7 @@ JNIEXPORT jlong JNICALL Java_com_tutpro_baresip_Api_ua_1call_1alloc(
     return (jlong)call;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1answer(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1answer(
         JNIEnv *env, jobject obj, jlong ua, jlong call, jint vidMode)
 {
     (void)env;
@@ -1503,7 +1503,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1answer(
     re_thread_leave();
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1add_1custom_1header(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1add_1custom_1header(
         JNIEnv *env, jobject obj, jlong ua, jstring jname, jstring jbody)
 {
     (void)obj;
@@ -1522,14 +1522,14 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1add_1custom_1header(
     (*env)->ReleaseStringUTFChars(env, jbody, body);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_ua_1debug(JNIEnv *env, jobject obj, jlong ua)
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1debug(JNIEnv *env, jobject obj, jlong ua)
 {
     (void)env;
     (void)obj;
     ua_debug_log((struct ua *)ua);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_sip_1treply(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_sip_1treply(
         JNIEnv *env, jobject obj, jlong msg, jint code, jstring reason)
 {
     (void)obj;
@@ -1543,7 +1543,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_sip_1treply(
     (*env)->ReleaseStringUTFChars(env, reason, native_reason);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_bevent_1stop(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_bevent_1stop(
         JNIEnv *env, jobject obj, jlong event)
 {
     (void)env;
@@ -1555,7 +1555,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_bevent_1stop(
 
 
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_calls_1mute(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_calls_1mute(
         JNIEnv *env, jobject obj, jboolean mute)
 {
     (void)env;
@@ -1575,7 +1575,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_calls_1mute(
     re_thread_leave();
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1connect(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1connect(
         JNIEnv *env, jobject obj, jlong call, jstring jPeer)
 {
     (void)obj;
@@ -1607,7 +1607,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1connect(
     return err;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1notify_1sipfrag(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_call_1notify_1sipfrag(
         JNIEnv *env, jobject obj, jlong call, jint code, jstring reason)
 {
     (void)obj;
@@ -1627,7 +1627,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1notify_1sipfrag(
     (*env)->ReleaseStringUTFChars(env, reason, native_reason);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1start_1audio(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_call_1start_1audio(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1646,7 +1646,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1start_1audio(
     re_thread_leave();
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1hold(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_call_1hold(
         JNIEnv *env, jobject obj, jlong call, jboolean hold)
 {
     (void)env;
@@ -1672,7 +1672,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1hold(
     return err == 0;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1modify(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1modify(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1693,7 +1693,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1modify(
     return err;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1ismuted(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_call_1ismuted(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1710,7 +1710,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1ismuted(
     return res;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1supported(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_call_1supported(
         JNIEnv *env, jobject obj, jlong call, jint tags)
 {
     (void)env;
@@ -1727,7 +1727,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1supported(
     return res;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1transfer(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1transfer(
         JNIEnv *env, jobject obj, jlong call, jstring jPeer)
 {
     (void)obj;
@@ -1749,7 +1749,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1transfer(
     return err;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1send_1digit(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1send_1digit(
         JNIEnv *env, jobject obj, jlong call, jchar digit)
 {
     (void)env;
@@ -1770,7 +1770,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1send_1digit(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1audio_1codecs(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_call_1audio_1codecs(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)obj;
@@ -1802,7 +1802,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1audio_1codecs(
     return (*env)->NewStringUTF(env, codec_buf);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1duration(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1duration(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1819,7 +1819,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1duration(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1stats(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_call_1stats(
         JNIEnv *env, jobject obj, jlong call, jstring jStream)
 {
     (void)obj;
@@ -1858,7 +1858,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1stats(
     return (*env)->NewStringUTF(env, stats_buf);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1state(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_call_1state(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1875,7 +1875,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_call_1state(
     return res;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1replaces(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_call_1replaces(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1892,7 +1892,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1replaces(
     return res;
 }
 
-JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1replace_1transfer(
+JNIEXPORT jboolean JNICALL Java_org_benwiley_baresip4flip_Api_call_1replace_1transfer(
         JNIEnv *env, jobject obj, jlong xferCall, jlong call)
 {
     (void)env;
@@ -1910,7 +1910,7 @@ JNIEXPORT jboolean JNICALL Java_com_tutpro_baresip_Api_call_1replace_1transfer(
     return res == 0 ? true : false;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1peer_1uri(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_call_1peer_1uri(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)obj;
@@ -1928,7 +1928,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1peer_1uri(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1diverter_1uri(
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_call_1diverter_1uri(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)obj;
@@ -1946,7 +1946,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_call_1diverter_1uri(
     return (*env)->NewStringUTF(env, "");
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_message_1send(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_message_1send(
         JNIEnv *env, jobject obj, jlong ua, jstring jPeer, jstring jMsg, jstring jTime)
 {
     (void)obj;
@@ -1970,7 +1970,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_message_1send(
     return err;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1destroy(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_call_1destroy(
         JNIEnv *env, jobject obj, jlong call)
 {
     (void)env;
@@ -1986,7 +1986,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_call_1destroy(
     re_thread_leave();
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_cmd_1exec(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_cmd_1exec(
         JNIEnv *env, jobject obj, jstring javaCmd)
 {
     (void)obj;
@@ -1999,7 +1999,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_cmd_1exec(
     return res;
 }
 
-JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_audio_1codecs(JNIEnv *env, jobject obj)
+JNIEXPORT jstring JNICALL Java_org_benwiley_baresip4flip_Api_audio_1codecs(JNIEnv *env, jobject obj)
 {
     (void)obj;
     struct list *aucodecl = baresip_aucodecl();
@@ -2027,7 +2027,7 @@ JNIEXPORT jstring JNICALL Java_com_tutpro_baresip_Api_audio_1codecs(JNIEnv *env,
 }
 
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_log_1level_1set(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_log_1level_1set(
         JNIEnv *env, jobject obj, jint level)
 {
     (void)env;
@@ -2037,7 +2037,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_log_1level_1set(
     log_level_set(native_level);
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1use_1nameserver(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_net_1use_1nameserver(
         JNIEnv *env, jobject obj, jstring javaServers)
 {
     (void)obj;
@@ -2054,7 +2054,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1use_1nameserver(
     return err;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1add_1address_1ifname(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_net_1add_1address_1ifname(
         JNIEnv *env, jobject obj, jstring jAddr, jstring jIfName)
 {
     (void)obj;
@@ -2083,7 +2083,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1add_1address_1ifname(
     return res;
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1rm_1address(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_net_1rm_1address(
         JNIEnv *env, jobject obj, jstring jIp)
 {
     (void)obj;
@@ -2114,7 +2114,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_net_1rm_1address(
     return res;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_uag_1reset_1transp(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_uag_1reset_1transp(
         JNIEnv *env, jobject obj, jboolean reg, jboolean reinvite)
 {
     (void)env;
@@ -2129,7 +2129,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_uag_1reset_1transp(
     re_thread_leave();
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_uag_1enable_1sip_1trace(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_uag_1enable_1sip_1trace(
         JNIEnv *env, jobject obj, jboolean enable)
 {
     (void)env;
@@ -2138,7 +2138,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_uag_1enable_1sip_1trace(
     uag_enable_sip_trace(enable);
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_config_1verify_1server_1set(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_config_1verify_1server_1set(
         JNIEnv *env, jobject obj, jboolean verify)
 {
     (void)env;
@@ -2148,7 +2148,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_config_1verify_1server_1set(
     conf->sip.verify_server = verify;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_net_1debug(JNIEnv *env, jobject obj)
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_net_1debug(JNIEnv *env, jobject obj)
 {
     (void)env;
     (void)obj;
@@ -2161,7 +2161,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_net_1debug(JNIEnv *env, jobje
     re_thread_leave();
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_net_1dns_1debug(JNIEnv *env, jobject obj)
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_net_1dns_1debug(JNIEnv *env, jobject obj)
 {
     (void)env;
     (void)obj;
@@ -2174,7 +2174,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_net_1dns_1debug(JNIEnv *env, 
     re_thread_leave();
 }
 
-JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_module_1load(
+JNIEXPORT jint JNICALL Java_org_benwiley_baresip4flip_Api_module_1load(
         JNIEnv *env, jobject obj, jstring javaModule)
 {
     (void)obj;
@@ -2184,7 +2184,7 @@ JNIEXPORT jint JNICALL Java_com_tutpro_baresip_Api_module_1load(
     return result;
 }
 
-JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_module_1unload(
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_module_1unload(
         JNIEnv *env, jobject obj, jstring javaModule)
 {
     (void)obj;
@@ -2197,7 +2197,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_Api_module_1unload(
 AAudioStream *AAudio_stream = NULL;
 
 JNIEXPORT jint JNICALL
-Java_com_tutpro_baresip_Api_AAudio_1open_1stream(JNIEnv *env, jobject obj) {
+Java_org_benwiley_baresip4flip_Api_AAudio_1open_1stream(JNIEnv *env, jobject obj) {
     AAudioStreamBuilder *builder = NULL;
     jint sessionId = -1;
 
@@ -2227,7 +2227,7 @@ Java_com_tutpro_baresip_Api_AAudio_1open_1stream(JNIEnv *env, jobject obj) {
 }
 
 JNIEXPORT void JNICALL
-Java_com_tutpro_baresip_Api_AAudio_1close_1stream(JNIEnv *env, jobject obj)
+Java_org_benwiley_baresip4flip_Api_AAudio_1close_1stream(JNIEnv *env, jobject obj)
 {
     if (AAudio_stream != NULL) {
         AAudioStream_requestStop(AAudio_stream);

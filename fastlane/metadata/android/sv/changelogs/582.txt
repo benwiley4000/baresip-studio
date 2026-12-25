@@ -1,2 +1,0 @@
-- Förhindra möjliga krascher när du navigerar till skärmar utan konto
-- Förhindra krascher på grund av kapplöpningsvillkor vid inläsning av konfigurationen

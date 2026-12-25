@@ -1,2 +1,0 @@
-- Åtgärdade en krasch som kan inträffa när ett SMS tas emot medan appen baresip inte körs
-- Kontrollera att det finns en UA för AoR för att undvika en eventuell krasch

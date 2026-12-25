@@ -1,4 +1,0 @@
-- Ta inte bort mobilkontot om SIM-kortet finns men ännu inte är redo
-- Skapa inte UserAgent två gånger när du lägger till ett nytt konto
-- Lade till en behörighetskontroll i funktionen loadAndroidContacts
-- Åtgärdade en krasch som orsakades av kontots STUN-URI

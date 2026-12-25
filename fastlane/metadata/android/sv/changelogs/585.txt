@@ -1,2 +1,0 @@
-- Anropa StartForeground utan fördröjning för att undvika krascher kopplade till aviseringar om inkommande samtal eller meddelanden
-- Hantera avslutningen av appen baresip korrekt för att undvika krascher och förlorade konton

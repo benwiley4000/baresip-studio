@@ -1,1 +1,0 @@
-- Undvik krascher kopplade till aviseringar om kontostatus

@@ -1,2 +1,0 @@
-- Kontrollera att samtalet fortfarande är aktivt innan du skickar en DTMF-siffra
-- Lade till kontroller av NULL-värden i åtgärder som rör kontaktnamn

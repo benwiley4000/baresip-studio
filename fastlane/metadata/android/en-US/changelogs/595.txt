@@ -1,1 +1,0 @@
-- Avoid potential account status notification related crash

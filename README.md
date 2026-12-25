@@ -1,25 +1,21 @@
-This is an Android Studio project implementing <a href="https://github.com/alfredh/baresip">baresip</a> library based calling and messaging User Agent for Android. Its development is motivated by need for a secure, privacy focused User Agent that does not depend on third party push notification services.
+# Baresip 4 Flip
 
-Originally baresip app only supported SIP based VoIP calling and messaging. Now it can also be chosen as Android's default mobile calling and messaging app.  In addition, contacts can be integrated to the app. Voice conference calls, voicemail indication as well as blind and attended call transfers are available when VoIP is used.
+A calls-only SIP client for Android keypad phones (240×320, no touch needed), forked from
+[Baresip Studio](https://github.com/juha-h/baresip-studio). Same BSD license (see LICENSE).
 
-In VoIP calls audio can be coded with AMR, Codec2, G.729, G.722, G.722.1, iLBC, opus or PCMU/PCMA codecs. Security is achieved via TLS or WSS SIP signaling transport and ZRTP or (DTLS) SRTP media encapsulation.
+## Build
 
-This application can be installed on Android devices running Android version 9 or later.  Mobile calling and messaging requires Android version 10 or later.
+1. In Android Studio install the NDK version named in `app/build.gradle.kts`, and CMake 3.31.6.
+2. Once: `./build-native-macos.sh` (builds the native libraries; takes a while).
+3. Open the project in Android Studio and run.
 
-If you need video calling and have a device that supports Camera2 API, you can instead of this application install its sister application baresip+ from the video branch.
+## Keys
 
-After cloning the project, generate static libraries and include files to distribution directory using master branch of <a href="https://github.com/juha-h/libbaresip-android">libbaresip-android</a>.
-
-Then in Android Studio (tested with Android Studio Quail 3):
-
-- Open an existing Android Studio project
-
-- File -> Invalidate Caches ... -> Invalidate & Restart
-
-- Build -> Generate Signed Bundle / APK ...
-
-Ready to be installed baresip app is available from <a href="https://f-droid.org/app/com.tutpro.baresip">F-Droid</a>, <a href="https://play.google.com/store/apps/details?id=com.tutpro.baresip">Play Store</a>, and from <a href="https://github.com/juha-h/baresip-studio/releases">GitHub</a>.  Signing certificate SHA-256 fingerprint of baresip and baresip+ APKs on GitHub is `fecc79c20ab725b9b78bb16a75ba9a04092822cf52ba32e4a437170a68020602`. Use `apksigner verify  --print-certs app-release.apk` to verify.
-
-Language translations are managed via baresip <a href="https://hosted.weblate.org/projects/baresip/">Weblate</a> project.
-
-Copyright (c) 2018 TutPro Inc. Distributed under BSD-3-Clause license.
+| Key | Action |
+| --- | --- |
+| Left / Right | Change tab |
+| Up / Down, OK | Move and select |
+| Call | Call or answer |
+| Back / Clear | Delete a digit (hold: all); leave when empty |
+| Hold 0 (dialer) | + |
+| End (call screen) | End or reject the call |
