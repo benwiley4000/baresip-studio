@@ -25,6 +25,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
+import org.benwiley.ztesoftkeys.ZteSoftKeys
+
 class MainActivity : Activity() {
 
     private enum class Tab(val icon: String) {
@@ -74,12 +76,21 @@ class MainActivity : Activity() {
         // Battery optimization may have changed in Settings
         if (BaresipService.call == null) BaresipService.instance?.updateForeground()
         openRequestedTab(intent)
+        ZteSoftKeys.initialize(this)
+        // restoreDefault doesn't seem to work
+        ZteSoftKeys.set(
+            this,
+            null,
+            ZteSoftKeys.Key(KeyEvent.KEYCODE_DPAD_CENTER, "Sélectionner"),
+            ZteSoftKeys.Key(KeyEvent.KEYCODE_BACK, null, R.drawable.ic_back)
+        )
         refresh()
     }
 
     override fun onPause() {
         resumed = false
         BaresipService.listeners.remove(serviceListener)
+        ZteSoftKeys.deinitialize()
         super.onPause()
     }
 

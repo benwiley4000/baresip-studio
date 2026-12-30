@@ -17,6 +17,8 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 
+import org.benwiley.ztesoftkeys.ZteSoftKeys
+
 class CallActivity : Activity() {
 
     private lateinit var name: TextView
@@ -32,6 +34,7 @@ class CallActivity : Activity() {
     private var selectDown = false
     private var wasRinging = false
     private val listener: () -> Unit = { refresh() }
+    private var resumed = false
 
     private val tick = object : Runnable {
         override fun run() {
@@ -80,6 +83,52 @@ class CallActivity : Activity() {
     override fun onResume() {
         super.onResume()
         goingHome = false
+        resumed = true
+        ZteSoftKeys.initialize(this)
+        updateSoftKeys()
+    }
+
+    override fun onPause() {
+        ZteSoftKeys.deinitialize()
+        resumed = false
+        super.onPause()
+    }
+
+    fun updateSoftKeys() {
+        if (!resumed) return
+        val speaker = BaresipService.call?.speaker == true
+        val dialing = BaresipService.call?.state == BaresipService.CallState.DIALING
+        val ringing = BaresipService.call?.state == BaresipService.CallState.RINGING
+        if (dialing) {
+            ZteSoftKeys.set(
+                this,
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_SOFT_LEFT, "Fin"),
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_DPAD_CENTER, "OK"),
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_SOFT_RIGHT, if (speaker) "Désactiver" else "Haut-parleur")
+            )
+        } else if (ringing) {
+            ZteSoftKeys.set(
+                this,
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_SOFT_LEFT, "Fin"),
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_DPAD_CENTER, "OK"),
+                null
+            )
+        } else {
+            ZteSoftKeys.set(
+                this,
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_SOFT_LEFT, "Fin"),
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_DPAD_CENTER, "OK"),
+                ZteSoftKeys.Key(KeyEvent.KEYCODE_SOFT_RIGHT, if (speaker) "Désactiver" else "Haut-parleur")
+            )
+        }
+    }
+
+    fun goHome() {
+        goingHome = true
+        startActivity(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 
     /**
@@ -108,27 +157,35 @@ class CallActivity : Activity() {
         // The call is over (or never started): close the screen
         val call = BaresipService.call ?: return finish()
         name.text = call.name
+        val speaker = call.speaker
+        val dialing = call.state == BaresipService.CallState.DIALING
         val ringing = call.state == BaresipService.CallState.RINGING
-        val rows = if (ringing) listOf(
-            Row("📞 Answer") { BaresipService.instance?.answer() },
-            Row("✖ Reject") { BaresipService.instance?.hangup() },
-            Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
-        ) else listOf(
-            Row(if (call.speaker) "🔊 Speaker: on" else "🔈 Speaker: off") {
+        val rows = if (dialing) listOf(
+            Row(if (speaker) "🔊 Haut-parleur : activé" else "🔈 Haut-parleur: désactivé") {
                 BaresipService.instance?.toggleSpeaker()
             },
+            Row("✖ Fin") { BaresipService.instance?.hangup() },
             Row("🏠 Home screen") {
-                goingHome = true
-                startActivity(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+                goHome()
+            },
+        ) else if (ringing) listOf(
+            Row("📞 Répondre") { BaresipService.instance?.answer() },
+            Row("✖ Rejeter") { BaresipService.instance?.hangup() },
+            Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
+        ) else listOf(
+            Row(if (speaker) "🔊 Haut-parleur: off" else "🔈 Haut-parleur: on") {
+                BaresipService.instance?.toggleSpeaker()
+            },
+            Row("✖ Fin") { BaresipService.instance?.hangup() },
+            Row("🏠 Home screen") {
+                goHome()
             },
             Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
         )
         list.show(rows, if (ringing != wasRinging) 0 else list.selected)
         wasRinging = ringing
         showTime()
+        updateSoftKeys()
     }
 
     private fun showTime() {
@@ -183,6 +240,8 @@ class CallActivity : Activity() {
                 list.activate()
             }
             code == KeyEvent.KEYCODE_CALL -> if (!down && ringing) service.answer()
+            code == KeyEvent.KEYCODE_SOFT_LEFT -> if (!down) service.hangup()
+            code == KeyEvent.KEYCODE_SOFT_RIGHT -> if (!down && !ringing) service.toggleSpeaker()
             char != null -> if (down && event.repeatCount == 0 && !ringing) sendTone(char)
             else -> return super.dispatchKeyEvent(event)
         }
