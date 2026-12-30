@@ -29,7 +29,7 @@ object Config {
         val micGain = store.get("mic_gain")
         if (micGain != "1.0") config.append("module augain.so\n")
         config.append("augain $micGain\n")
-        config.append("log_level 2\n")
+        config.append("log_level ${store.logLevel()}\n")
         config.append("sip_cuser_random yes\n")
         config.append("sip_verify_server ${store.get("verify_server")}\n")
         config.append("sip_cafile ${caBundle.absolutePath}\n")

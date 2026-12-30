@@ -1303,7 +1303,7 @@ JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1alloc(
     (void)obj;
     const char *uri = (*env)->GetStringUTFChars(env, jUri, 0);
     struct ua *ua;
-    LOGD("allocating UA '%s'\n", uri);
+    LOGD("allocating UA\n");  // the account line holds the password
     re_thread_enter();
     int res = ua_alloc(&ua, uri);
     re_thread_leave();

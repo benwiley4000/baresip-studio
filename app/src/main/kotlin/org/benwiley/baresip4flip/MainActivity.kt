@@ -413,6 +413,7 @@ class MainActivity : Activity() {
                     )
                 )
             },
+            toggleRow("Debug log (after restart)", "debug_log"),
             Row("Permissions", "Microphone and contacts") { requestNeededPermissions() },
             Row("Quit", "Stop listening for calls") {
                 VoicemailJob.schedule(this)

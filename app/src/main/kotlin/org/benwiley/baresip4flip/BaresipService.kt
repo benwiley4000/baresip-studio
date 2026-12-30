@@ -221,7 +221,7 @@ class BaresipService : Service() {
             try {
                 Config.write(this, dns)
                 baresipStart(
-                    filesDir.absolutePath, addressList, Config.dnsList(dns).joinToString(","), 2,
+                    filesDir.absolutePath, addressList, Config.dnsList(dns).joinToString(","), store.logLevel(),
                     "Baresip4Flip (Android ${Build.VERSION.RELEASE})"
                 )
             } catch (e: Exception) {
@@ -281,6 +281,8 @@ class BaresipService : Service() {
                 stopEngine()
                 return@post
             }
+            // Turned on before registering, so that the attempt shows in the log
+            if (store.flag("debug_log")) Api.uag_enable_sip_trace(true)
             if (uap != 0L) Api.ua_register(uap)
             else registration = if (store.hasAccount()) "Account error" else "No account"
             refreshStatus()
@@ -360,6 +362,7 @@ class BaresipService : Service() {
             "registered" -> { registration = REGISTERED; refreshStatus() }
             "registering failed" -> {
                 registration = "Failed: " + event.substringAfter(",", "unknown error")
+                Log.w(TAG, "Registration $registration")
                 refreshStatus()
             }
             "call incoming" -> incomingCall(ua, callp, userPart(event.substringAfter(",")))

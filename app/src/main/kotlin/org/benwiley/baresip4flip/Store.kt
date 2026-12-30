@@ -15,6 +15,9 @@ class Store(context: Context) {
     fun flag(key: String): Boolean = get(key) == "yes"
     fun toggle(key: String) = set(key, if (flag(key)) "no" else "yes")
 
+    /** 0 logs everything from the SIP engine, 2 only keeps warnings (which logcat never shows). */
+    fun logLevel() = if (flag("debug_log")) 0 else 2
+
     fun hasAccount() = get("user").isNotEmpty() && get("domain").isNotEmpty()
 
     /** SIP URI for a number, "name@host" or full SIP URI. */
