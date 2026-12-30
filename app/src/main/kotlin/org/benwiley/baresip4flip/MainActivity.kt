@@ -27,6 +27,8 @@ import android.widget.TextView
 
 import org.benwiley.ztesoftkeys.ZteSoftKeys
 
+import android.telephony.PhoneNumberUtils
+
 class MainActivity : Activity() {
 
     private enum class Tab(val icon: String) {
@@ -111,6 +113,10 @@ class MainActivity : Activity() {
     private fun buildLayout(): View {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
+        status = RowList.header(this, 10f)
+        status.gravity = Gravity.CENTER
+        status.setPadding(2, 2, 2, 2)
+        root.addView(status, LinearLayout.LayoutParams(MATCH, WRAP))
         header = RowList.header(this, 24f)
         root.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
         search = EditText(this)
@@ -141,13 +147,11 @@ class MainActivity : Activity() {
         tabViews = Tab.entries.map { item ->
             RowList.header(this, 17f).also { view ->
                 view.text = item.icon
+                view.setPadding(2, 2, 2, 2)
                 view.setOnClickListener { showTab(item) }
                 bar.addView(view, LinearLayout.LayoutParams(0, WRAP, 1f))
             }
         }
-        status = RowList.header(this, 10f)
-        status.gravity = Gravity.CENTER
-        bar.addView(status, LinearLayout.LayoutParams(WRAP, MATCH))
         root.addView(bar, LinearLayout.LayoutParams(MATCH, WRAP))
         return root
     }
@@ -163,11 +167,11 @@ class MainActivity : Activity() {
         tabViews.forEachIndexed { index, view ->
             view.setBackgroundColor(if (index == tab.ordinal) RowList.ACCENT else 0)
         }
-        status.text = if (BaresipService.registration == BaresipService.REGISTERED) "🟢" else "🔴"
+        status.text = if (BaresipService.registration == BaresipService.REGISTERED) ("🟢 Connected") else ("🔴 Not connected")
         header.visibility = if (tab == Tab.DIALER) View.VISIBLE else View.GONE
         showSearch(tab == Tab.CONTACTS)
         header.text = when (tab) {
-            Tab.DIALER -> number.ifEmpty { "Enter number" }
+            Tab.DIALER -> PhoneNumberUtils.formatNumber(number).ifEmpty { "Enter number" }
             else -> ""
         }
         val rows = when (tab) {
