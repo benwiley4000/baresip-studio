@@ -492,6 +492,22 @@ class BaresipService : Service() {
         endCall(current, "")
     }
 
+    /** Ends an incoming call and tells the server that it was unwanted (SIP 607). */
+    fun reportSpam() {
+        val current = call ?: return
+        if (!current.incoming || current.callp == 0L) return
+        if (current.state == CallState.RINGING) {
+            // Not answered yet: reject with the response code itself
+            current.rejected = true
+            Api.ua_hangup(uap, current.callp, 607, "Unwanted")
+        } else {
+            Api.call_set_unwanted(current.callp)
+            Api.ua_hangup(uap, current.callp, 0, "")
+        }
+        endCall(current, "")
+        toast("Ended and reported as spam")
+    }
+
     fun sendTone(digit: Char) {
         val current = call ?: return
         if (current.callp != 0L && current.state != CallState.RINGING)

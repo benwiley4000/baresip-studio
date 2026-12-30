@@ -1430,6 +1430,19 @@ JNIEXPORT jlong JNICALL Java_org_benwiley_baresip4flip_Api_ua_1update_1account(
     return res;
 }
 
+/* RFC 8197: the BYE ending an answered call says it was unwanted in a Reason header */
+JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_call_1set_1unwanted(
+        JNIEnv *env, jobject obj, jlong call)
+{
+    (void)env;
+    (void)obj;
+    struct call *c = (struct call *)call;
+    re_thread_enter();
+    if (call_is_active(c))
+        call_set_close_headers(c, "Reason: SIP;cause=607;text=\"Unwanted\"\r\n");
+    re_thread_leave();
+}
+
 JNIEXPORT void JNICALL Java_org_benwiley_baresip4flip_Api_ua_1hangup(
         JNIEnv *env, jobject obj, jlong ua, jlong call, jint code, jstring reason)
 {

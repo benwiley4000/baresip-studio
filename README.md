@@ -19,6 +19,7 @@ A calls-only SIP client for Android keypad phones (240×320, no touch needed), f
 | Back / Clear | Delete a digit (hold: all); leave when empty |
 | Hold 0 (dialer) | + |
 | End (call screen) | End or reject the call |
+| Camera (incoming call) | End or reject as spam (SIP 607) |
 
 There is no notification outside calls once the app is exempt from battery optimization
 (Settings tab). Without the exemption a status notification is needed to keep running.

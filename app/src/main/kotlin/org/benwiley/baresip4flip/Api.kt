@@ -77,6 +77,7 @@ object Api {
     external fun ua_isregistered(uap: Long): Boolean
     external fun ua_unregister(uap: Long)
     external fun ua_accept(uap: Long, msg: Long)
+    external fun call_set_unwanted(callp: Long)
     external fun ua_hangup(uap: Long, callp: Long, code: Int, reason: String)
     external fun ua_call_alloc(uap: Long, xcallp: Long, video: Int): Long
     external fun ua_answer(uap: Long, callp: Long, video: Int)

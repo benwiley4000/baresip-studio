@@ -111,7 +111,8 @@ class CallActivity : Activity() {
         val ringing = call.state == BaresipService.CallState.RINGING
         val rows = if (ringing) listOf(
             Row("📞 Answer") { BaresipService.instance?.answer() },
-            Row("✖ Reject") { BaresipService.instance?.hangup() }
+            Row("✖ Reject") { BaresipService.instance?.hangup() },
+            Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
         ) else listOf(
             Row(if (call.speaker) "🔊 Speaker: on" else "🔈 Speaker: off") {
                 BaresipService.instance?.toggleSpeaker()
@@ -122,7 +123,8 @@ class CallActivity : Activity() {
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
-            }
+            },
+            Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
         )
         list.show(rows, if (ringing != wasRinging) 0 else list.selected)
         wasRinging = ringing
