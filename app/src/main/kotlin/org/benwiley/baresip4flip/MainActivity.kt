@@ -51,7 +51,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
-        BaresipService.uiOpen = true
         setContentView(buildLayout())
         requestNeededPermissions()
         if (!store.hasAccount()) tab = Tab.ACCOUNT
@@ -72,7 +71,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         BaresipService.listeners.add(serviceListener)
-        if (BaresipService.instance == null) BaresipService.start(this)
+        BaresipService.uiResumed()
+        // Restart if shutdown began while the app was in the background.
+        BaresipService.ensureRunning(this)
         loadContacts()
         resumed = true
         // Battery optimization may have changed in Settings
@@ -93,6 +94,7 @@ class MainActivity : Activity() {
         resumed = false
         BaresipService.listeners.remove(serviceListener)
         ZteSoftKeys.deinitialize()
+        BaresipService.uiPaused()
         super.onPause()
     }
 
@@ -103,8 +105,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) BaresipService.uiOpen = false
-        // Without "run in background" the app only listens while it is open
+        // Without "run in background" the app only listens while it is visible.
         if (isFinishing && !store.flag("background") && BaresipService.call == null)
             BaresipService.quit(this)
         super.onDestroy()

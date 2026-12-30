@@ -84,6 +84,7 @@ class CallActivity : Activity() {
         super.onResume()
         goingHome = false
         resumed = true
+        BaresipService.uiResumed()
         ZteSoftKeys.initialize(this)
         updateSoftKeys()
     }
@@ -91,6 +92,7 @@ class CallActivity : Activity() {
     override fun onPause() {
         ZteSoftKeys.deinitialize()
         resumed = false
+        BaresipService.uiPaused()
         super.onPause()
     }
 

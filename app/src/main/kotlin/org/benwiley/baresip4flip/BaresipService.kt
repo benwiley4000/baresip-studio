@@ -178,6 +178,14 @@ class BaresipService : Service() {
         }
     }
 
+    /** Called after neither in-app activity has resumed for the UI transition grace period. */
+    private fun onUiBackgrounded() {
+        if (!store.flag("background") && call == null && !quitting) {
+            quitting = true
+            stopEngine()
+        }
+    }
+
     override fun onTaskRemoved(rootIntent: Intent?) {
         if (!store.flag("background") && call == null) {
             quitting = true
@@ -932,8 +940,28 @@ class BaresipService : Service() {
         var registration = "Stopped"
             private set
 
-        /** Whether the main screen exists. */
+        /** Whether either in-app screen is foreground-visible (not merely retained in the back stack). */
         var uiOpen = false
+            private set
+
+        // MainActivity and CallActivity live in separate tasks. Give the next in-app Activity
+        // time to resume before treating an onPause as the user leaving the app.
+        private const val UI_BACKGROUND_DELAY_MS = 500L
+        private val uiHandler = Handler(Looper.getMainLooper())
+        private val uiBackgroundRunnable = Runnable {
+            uiOpen = false
+            instance?.onUiBackgrounded()
+        }
+
+        fun uiResumed() {
+            uiHandler.removeCallbacks(uiBackgroundRunnable)
+            uiOpen = true
+        }
+
+        fun uiPaused() {
+            uiHandler.removeCallbacks(uiBackgroundRunnable)
+            uiHandler.postDelayed(uiBackgroundRunnable, UI_BACKGROUND_DELAY_MS)
+        }
 
         /** UI callbacks, run on the main thread whenever something changes. */
         val listeners = LinkedHashSet<() -> Unit>()
@@ -949,6 +977,14 @@ class BaresipService : Service() {
                 .isIgnoringBatteryOptimizations(context.packageName)
 
         fun start(context: Context) = command(context, null)
+
+        /** Ensure the engine is available when the main UI returns to the foreground. */
+        fun ensureRunning(context: Context) {
+            val service = instance
+            if (service == null || service.quitting ||
+                service.engine == Engine.STOPPING || service.engine == Engine.STOPPED
+            ) start(context)
+        }
 
         fun checkVoicemail(context: Context) = command(context, ACTION_CHECK)
 
