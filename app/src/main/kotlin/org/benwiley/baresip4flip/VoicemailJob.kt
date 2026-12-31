@@ -8,8 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 
 /**
- * With "run in background" off, registers briefly about every 15 minutes so the server can
- * report new voicemail.
+ * With "run in background" off, registers briefly about every 15 minutes. Baresip's MWI
+ * subscription reports the mailbox's current counts immediately; the job compares that snapshot
+ * with the last saved counts and exits without waiting for a new message to arrive.
  */
 class VoicemailJob : JobService() {
 

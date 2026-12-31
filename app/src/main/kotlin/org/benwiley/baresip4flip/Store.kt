@@ -12,6 +12,19 @@ class Store(context: Context) {
 
     fun get(key: String): String = prefs.getString(key, null) ?: DEFAULTS[key] ?: ""
     fun set(key: String, value: String) = prefs.edit().putString(key, value).apply()
+
+    /**
+     * Saves the latest server-reported voicemail counts before a short-lived check service exits.
+     * Returns the previous new-message count so the caller can detect newly arrived messages.
+     */
+    fun updateVoicemailCounts(newCount: Int, oldCount: Int): Int {
+        val previousNewCount = get("vm_new").toIntOrNull() ?: 0
+        prefs.edit()
+            .putString("vm_new", newCount.toString())
+            .putString("vm_old", oldCount.toString())
+            .commit()
+        return previousNewCount
+    }
     fun flag(key: String): Boolean = get(key) == "yes"
     fun toggle(key: String) = set(key, if (flag(key)) "no" else "yes")
 

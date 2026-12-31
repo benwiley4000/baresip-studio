@@ -143,7 +143,7 @@ class BaresipService : Service() {
                 wakeLock.acquire()
                 wifiLock.acquire()
                 startEngine()
-                main.postDelayed(checkTimeout, 45000)
+                main.postDelayed(checkTimeout, CHECK_TIMEOUT_MS)
             }
             return START_NOT_STICKY
         } else {
@@ -318,8 +318,8 @@ class BaresipService : Service() {
         if (uap != 0L) Api.ua_destroy(uap)
         uap = 0L
         Config.writeAccount(this)
-        store.set("vm_new", "0")
-        store.set("vm_old", "0")
+        // Keep the last server-reported voicemail counts across UA/account re-registration.
+        // The next MWI NOTIFY supplies a fresh count snapshot for comparison.
         val line = store.accountLine()
         if (line.isEmpty()) registration = "No account"
         else {
@@ -398,23 +398,41 @@ class BaresipService : Service() {
                         reason.firstOrNull()?.let { it in "456" } == true
                 endCall(current, if (failed) "Call failed: $reason" else "", keepTone = busy)
             }
-            "mwi notify" ->
-                Regex("Voice-Message:\\s*(\\d+)/(\\d+)").find(event)?.let {
-                    val before = store.get("vm_new").toIntOrNull() ?: 0
-                    val new = it.groupValues[1].toInt()
-                    if (new > before) alert(
-                        VOICEMAIL_ID, "VOICEMAIL",
-                        if (new == 1) "1 new voicemail" else "$new new voicemails"
-                    )
-                    else if (new == 0) nm.cancel(VOICEMAIL_ID)
-                    store.set("vm_new", it.groupValues[1])
-                    store.set("vm_old", it.groupValues[2])
-                    refreshStatus()
-                    // The answer a check was waiting for
-                    finishCheck()
-                }
+            "mwi notify" -> handleMwiNotification(event)
             "recorder sessionid" -> parts[1].toIntOrNull()?.let { startEffects(it) }
         }
+    }
+
+    /**
+     * Baresip's MWI subscription sends the mailbox's current counts immediately after it
+     * subscribes, then sends further updates when the mailbox changes. During a scheduled
+     * check, that first count snapshot is the poll result; we do not wait for a new voicemail.
+     */
+    private fun handleMwiNotification(event: String) {
+        val match = Regex(
+            "Voice-Message:\\s*(\\d+)\\s*/\\s*(\\d+)",
+            RegexOption.IGNORE_CASE
+        ).find(event) ?: return
+
+        val newCount = match.groupValues[1].toIntOrNull() ?: return
+        val oldCount = match.groupValues[2].toIntOrNull() ?: return
+        val previousNewCount = store.updateVoicemailCounts(newCount, oldCount)
+        val increase = newCount - previousNewCount
+
+        if (increase > 0) {
+            alert(
+                VOICEMAIL_ID,
+                "VOICEMAIL",
+                if (increase == 1) "1 new voicemail" else "$increase new voicemails"
+            )
+        } else if (newCount == 0) {
+            nm.cancel(VOICEMAIL_ID)
+        }
+
+        refreshStatus()
+
+        // A valid count snapshot completes a scheduled check, even when the count is unchanged.
+        if (checking) finishCheck()
     }
 
     private fun userPart(uri: String): String {
@@ -917,6 +935,7 @@ class BaresipService : Service() {
         const val REGISTERED = "Registered"
         private const val ACTION_QUIT = "quit"
         private const val ACTION_CHECK = "check"
+        private const val CHECK_TIMEOUT_MS = 90_000L
 
         /** Tells the voicemail job that its check is over. */
         var checkDone: (() -> Unit)? = null
