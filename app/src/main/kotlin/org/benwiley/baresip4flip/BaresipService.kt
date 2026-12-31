@@ -825,7 +825,7 @@ class BaresipService : Service() {
         Notification.Builder(this, STATUS_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_call)
             .setContentTitle(registration)
-            .setContentText("Exempt from battery optimization to hide this")
+            .setContentText(registration)
             .setContentIntent(pending(Intent(this, MainActivity::class.java)))
             .setOngoing(true)
             .build()
@@ -839,6 +839,7 @@ class BaresipService : Service() {
             id, Notification.Builder(this, ALERT_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_call)
                 .setContentTitle(title)
+                .setContentText(title)
                 // A separate request code per tab keeps the extras apart
                 .setContentIntent(
                     PendingIntent.getActivity(
@@ -864,10 +865,11 @@ class BaresipService : Service() {
     }
 
     private fun showCall(current: ActiveCall, incoming: Boolean) {
+        val text = current.name + if (incoming) " (incoming)" else " (in progress)"
         val builder = Notification.Builder(this, if (incoming) INCOMING_CHANNEL else CALL_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_call)
-            .setContentTitle(current.name)
-            .setContentText(if (incoming) "Incoming call" else "Call in progress")
+            .setContentTitle(text)
+            .setContentText(text)
             .setContentIntent(pending(callIntent()))
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
