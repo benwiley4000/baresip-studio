@@ -175,7 +175,7 @@ class CallActivity : Activity() {
             Row("✖ Rejeter") { BaresipService.instance?.hangup() },
             Row("🚫 Spam") { BaresipService.instance?.reportSpam() }
         ) else listOf(
-            Row(if (speaker) "🔊 Haut-parleur: off" else "🔈 Haut-parleur: on") {
+            Row(if (speaker) "🔊 Haut-parleur : activé" else "🔈 Haut-parleur: désactivé") {
                 BaresipService.instance?.toggleSpeaker()
             },
             Row("✖ Fin") { BaresipService.instance?.hangup() },
